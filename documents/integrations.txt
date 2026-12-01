@@ -1,0 +1,16 @@
+Nimbus — Integrations FAQ (demo product, not a real company)
+
+Q: Does Nimbus integrate with Slack?
+A: Yes. Install the Nimbus app from the Slack App Directory, then use "/nimbus share [file name]" in any channel to post a link, or react with the Nimbus emoji on any message to save an attachment directly to your Nimbus account.
+
+Q: Can I connect Nimbus to Google Workspace or Microsoft 365?
+A: Yes, on Pro and Team plans. Settings > Integrations lets you open and edit Google Docs/Sheets/Slides or Office files directly from Nimbus without downloading them first, and changes save back to Nimbus automatically.
+
+Q: Is there a Nimbus API for developers?
+A: Yes, a REST API is available on Team plans for file upload/download, metadata, and share-link management. API docs and a sandbox environment are at nimbus-demo.example/developers. Rate limit is 1,000 requests/hour per API key.
+
+Q: Does Nimbus work with Zapier or Make (Integromat)?
+A: Yes, there's an official Zapier integration supporting triggers like "New File Added" and "New Share Created," and actions like "Upload File" and "Create Folder." A Make integration is in beta — request access under Settings > Integrations > Beta Features.
+
+Q: Can I back up my Nimbus files to another cloud provider?
+A: Not natively, but since Nimbus files are accessible as a regular folder via the desktop sync client, you can point any third-party backup tool (e.g., a scheduled backup script) at that local folder.

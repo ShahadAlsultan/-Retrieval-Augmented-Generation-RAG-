@@ -1,0 +1,19 @@
+Nimbus — File Sharing and Storage FAQ (demo product, not a real company)
+
+Q: How do I share a file or folder with someone?
+A: Right-click the file or folder and choose "Share." You can invite people by email (they'll need a free Nimbus account to edit, but not to view) or generate a public link with view-only, comment, or edit permissions. Links can be set to expire after a chosen number of days.
+
+Q: Can I password-protect a shared link?
+A: Yes, on Pro and Team plans. When creating a share link, toggle "Require password" and set one. Free plan links are view-only and cannot be password-protected.
+
+Q: What's the maximum file size I can upload?
+A: Free and Pro plans support files up to 5 GB each. Team plans support files up to 50 GB each. There's no limit on the number of files, only total storage used.
+
+Q: How do I recover a deleted or overwritten file?
+A: Deleted files go to Trash and are recoverable for 30 days (Free/Pro) or 180 days (Team) before permanent deletion. For overwritten files, right-click the file and choose "Version History" to restore any previous version — Nimbus keeps version history for 30 days on all plans.
+
+Q: Can multiple people edit the same document at once?
+A: Yes, for Nimbus Docs, Sheets, and Slides (our built-in editors), edits sync in real time with visible cursors for each collaborator. For other file types (PDFs, images, etc.), only one person can edit at a time to avoid conflicting versions.
+
+Q: Why is my upload or sync stuck?
+A: This is usually caused by an unstable connection, a file that's open in another program, or a filename containing unsupported characters (like \ / : * ? " < > |). Pause and resume the sync from the Nimbus desktop app tray icon, or check the Sync Status page for the specific error.

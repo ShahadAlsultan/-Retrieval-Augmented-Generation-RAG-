@@ -1,0 +1,19 @@
+Nimbus — Troubleshooting FAQ (demo product, not a real company)
+
+Q: The desktop app won't open or crashes on launch.
+A: First, make sure you're on the latest version (Settings > Check for Updates, or download fresh from nimbus-demo.example/download). If it still crashes, delete the local cache folder (%APPDATA%/Nimbus/cache on Windows, ~/Library/Application Support/Nimbus/cache on Mac) and relaunch — this clears corrupted sync metadata without touching your actual files.
+
+Q: I'm getting a "Storage quota exceeded" error but I have free space left.
+A: This usually means the sync client's local count is out of date. Force a refresh via Settings > Account > Refresh Storage Usage. If the mismatch persists for more than 10 minutes, it may be due to files stuck in Trash — permanently empty Trash to reclaim the space immediately.
+
+Q: Shared files aren't showing up for the person I shared them with.
+A: Confirm the invite was sent to the correct email and that they accepted it (pending invites show under Share > Pending). If they already have a Nimbus account under a different email, ask them to check that account instead, since shares are tied to the specific email invited.
+
+Q: The mobile app won't sync photos automatically.
+A: Check Settings > Camera Upload is enabled in the mobile app, and that the app has photo library permission in your phone's system settings. Camera upload only runs over Wi-Fi by default unless "Use mobile data" is also enabled.
+
+Q: I'm seeing a "409 Conflict" error when editing a file.
+A: This happens when two sync clients tried to save changes to the same file within a few seconds of each other. Nimbus automatically creates a copy named "filename (conflicted copy).ext" — compare it with the original and merge manually, then delete the conflicted copy.
+
+Q: Who do I contact if none of this fixes my issue?
+A: Email support@nimbus-demo.example with your account email, a description of the issue, and (if possible) a screenshot or the error code. Team plan customers get priority support with a target first response time of 4 business hours.

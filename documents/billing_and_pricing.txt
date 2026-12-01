@@ -1,0 +1,19 @@
+Nimbus — Billing and Pricing FAQ (demo product, not a real company)
+
+Q: What plans does Nimbus offer?
+A: Nimbus has three plans: Free (5 GB storage, 1 user), Pro ($9/month, 1 TB storage, 1 user), and Team ($15/user/month, 5 TB shared storage, unlimited users). All paid plans include a 14-day free trial, no credit card required to start the trial.
+
+Q: How do I upgrade or downgrade my plan?
+A: Go to Settings > Billing > Change Plan. Upgrades take effect immediately and you're charged a prorated amount for the rest of the billing cycle. Downgrades take effect at the start of the next billing cycle, so you keep your current storage limit until then.
+
+Q: What happens if I go over my storage limit?
+A: You can still view and download existing files, but you can't upload new files or sync new changes until you free up space or upgrade your plan. We send email warnings at 90% and 100% of your storage limit.
+
+Q: Can I get a refund?
+A: Yes. Monthly plans can be refunded within 7 days of the charge. Annual plans can be refunded within 30 days of the charge. Refunds are processed to the original payment method within 5-10 business days. Contact support@nimbus-demo.example to request one.
+
+Q: Do you offer discounts for students or nonprofits?
+A: Yes, students get 50% off Pro with a valid .edu email, and registered nonprofits get 30% off Team plans. Apply at nimbus-demo.example/discounts.
+
+Q: What payment methods are accepted?
+A: Visa, Mastercard, American Express, and PayPal. Team plans billed annually can also pay by bank transfer/invoice — contact sales.

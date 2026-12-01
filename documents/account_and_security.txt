@@ -1,0 +1,19 @@
+Nimbus — Account and Security FAQ (demo product, not a real company)
+
+Q: How do I reset my password?
+A: Click "Forgot password" on the login screen and enter your account email. You'll receive a reset link valid for 1 hour. If you don't see the email within a few minutes, check your spam folder or request a new link.
+
+Q: Does Nimbus support two-factor authentication (2FA)?
+A: Yes. Go to Settings > Security > Two-Factor Authentication and scan the QR code with an authenticator app (Google Authenticator, Authy, etc.). We strongly recommend enabling 2FA, especially on Team plans with shared folders.
+
+Q: Is my data encrypted?
+A: Files are encrypted in transit using TLS 1.3 and at rest using AES-256. Team admins can additionally enable customer-managed encryption keys on the Team plan under Settings > Security > Encryption Keys.
+
+Q: How do I delete my account?
+A: Go to Settings > Account > Delete Account. This permanently deletes all your files after a 30-day grace period, during which you can cancel the deletion by logging back in. Team accounts require the primary admin to transfer or delete all team data first.
+
+Q: Can I see who accessed my files?
+A: Pro and Team plans include an Activity Log (Settings > Activity) showing file views, downloads, edits, and shares, along with the device and approximate location. Free plan does not include activity logs.
+
+Q: What should I do if I suspect unauthorized access to my account?
+A: Immediately change your password and revoke active sessions under Settings > Security > Active Sessions. Then enable 2FA if you haven't already, and contact support@nimbus-demo.example — we can audit the account's recent activity log with you.

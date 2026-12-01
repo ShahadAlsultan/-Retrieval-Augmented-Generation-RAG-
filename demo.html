@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimbus Support Bot — RAG Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: single-column read-through document; hero band, then stacked sections capped at 720px */
+:root{
+  --bg:#f3f5f8;
+  --surface:#ffffff;
+  --fg:#1a2130;
+  --muted:#5b6472;
+  --border:#e1e6ec;
+  --accent:#2f5fe0;
+  --accent-soft:#e7edfc;
+  --term-bg:#12161f;
+  --term-fg:#d7dce5;
+  --term-prompt:#7fd4a8;
+  --term-dim:#7a8396;
+  --sim-bar:#2f5fe0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#11141b;
+    --surface:#171b25;
+    --fg:#e7eaf0;
+    --muted:#9aa3b2;
+    --border:#2a2f3b;
+    --accent:#6f93f2;
+    --accent-soft:#1f2a46;
+    --term-bg:#0b0d13;
+    --term-fg:#dfe3ea;
+    --term-prompt:#8fe3b8;
+    --term-dim:#707a8c;
+    --sim-bar:#6f93f2;
+    color-scheme:dark;
+  }
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:'Inter',system-ui,sans-serif;
+  padding-left:16px;
+  padding-right:16px;
+}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif; text-wrap:balance; margin:0}
+p{margin:0; line-height:1.6}
+.wrap{max-width:720px; margin:0 auto}
+
+.hero{
+  margin:0 -16px;
+  padding:3rem 16px 2.75rem;
+  background:linear-gradient(165deg, var(--accent) 0%, #4472e8 55%, #5f8ae8 100%);
+}
+.badge{
+  display:inline-flex; align-items:center; gap:.4em;
+  font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:.04em;
+  color:#eaf0ff; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3);
+  border-radius:999px; padding:.35em .9em; margin-bottom:1.1rem;
+}
+.hero h1{color:#fff; font-size:clamp(2rem,5vw,2.75rem); font-weight:700; margin-bottom:.6rem}
+.hero p{color:#eef2ff; font-size:1.05rem; max-width:46ch}
+
+main{padding-block:2.75rem 4rem}
+section + section{margin-top:3rem}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--accent); margin-bottom:.6rem; display:block;
+}
+h2{font-size:1.5rem; margin-bottom:.9rem}
+.lede{color:var(--muted); max-width:62ch; margin-bottom:1.5rem}
+
+/* pipeline diagram */
+.pipeline{
+  display:flex; flex-wrap:wrap; gap:0; border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--surface);
+}
+.step{
+  flex:1 1 150px; min-width:0; padding:1.25rem 1.1rem; position:relative;
+  border-right:1px solid var(--border);
+}
+.step:last-child{border-right:none}
+.step .n{font-family:'JetBrains Mono',monospace; font-size:.72rem; color:var(--accent); display:block; margin-bottom:.5rem}
+.step h3{font-size:.98rem; margin-bottom:.35rem}
+.step p{font-size:.85rem; color:var(--muted)}
+.step:not(:last-child)::after{
+  content:"→"; position:absolute; right:-.62em; top:1.2rem; color:var(--muted); font-size:1rem;
+  background:var(--surface); width:1.2em; text-align:center; z-index:1;
+}
+@media (max-width:620px){
+  .pipeline{flex-direction:column}
+  .step{border-right:none; border-bottom:1px solid var(--border)}
+  .step:last-child{border-bottom:none}
+  .step:not(:last-child)::after{content:"↓"; right:auto; left:1.1rem; top:auto; bottom:-.62em}
+}
+
+/* terminal transcript */
+.terminal{
+  background:var(--term-bg); border-radius:12px; overflow:hidden; margin-bottom:1.5rem;
+  font-family:'JetBrains Mono',monospace; font-size:.83rem; line-height:1.65;
+  border:1px solid var(--border);
+}
+.terminal .bar{
+  display:flex; gap:.4rem; padding:.65rem .9rem; border-bottom:1px solid rgba(255,255,255,.08);
+}
+.terminal .dot{width:.6rem; height:.6rem; border-radius:50%; background:var(--term-dim); opacity:.5}
+.terminal .body{padding:1.1rem 1.15rem 1.3rem; color:var(--term-fg)}
+.terminal .prompt{color:var(--term-prompt)}
+.terminal .cmd{color:var(--term-fg)}
+.terminal .label{color:var(--term-dim); margin-top:.9rem; margin-bottom:.4rem; display:block}
+.hit{display:flex; align-items:baseline; gap:.6rem; margin-bottom:.45rem; flex-wrap:wrap}
+.hit .src{color:var(--term-fg); min-width:0}
+.hit .bar-track{flex:1 1 70px; min-width:50px; height:5px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden}
+.hit .bar-fill{height:100%; background:var(--sim-bar); border-radius:3px}
+.hit .sim{color:var(--term-dim); font-size:.78rem; white-space:nowrap}
+.answer{
+  margin-top:1rem; padding:.9rem 1rem; background:rgba(255,255,255,.05); border-left:2px solid var(--term-prompt);
+  color:var(--term-fg); border-radius:0 8px 8px 0;
+}
+.answer .tag{display:block; color:var(--term-prompt); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.4rem}
+.inline-code{font-family:'JetBrains Mono',monospace; background:var(--accent-soft); color:var(--accent); padding:.1em .4em; border-radius:4px; font-size:.85em}
+
+/* tech notes table */
+.notes{border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--surface)}
+.note-row{display:flex; gap:1rem; padding:.85rem 1.1rem; border-bottom:1px solid var(--border)}
+.note-row:last-child{border-bottom:none}
+.note-row .k{flex:0 0 150px; font-size:.82rem; color:var(--muted); font-family:'JetBrains Mono',monospace}
+.note-row .v{flex:1 1 auto; min-width:0; font-size:.92rem}
+.note-row .v code{font-family:'JetBrains Mono',monospace; background:var(--accent-soft); color:var(--accent); padding:.1em .4em; border-radius:4px; font-size:.85em}
+
+.callout{
+  background:var(--accent-soft); border-radius:12px; padding:1.1rem 1.25rem; font-size:.92rem; color:var(--fg);
+  display:flex; gap:.75rem; align-items:flex-start;
+}
+.callout b{color:var(--accent)}
+
+footer{color:var(--muted); font-size:.82rem; padding-bottom:3rem}
+footer p{max-width:62ch}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="badge">● DEMO PRODUCT — NOT A REAL COMPANY</span>
+    <h1>Nimbus Support Bot</h1>
+    <p>A retrieval-augmented generation system that answers customer-support questions about a fictional cloud storage product, using only its own FAQ documents — never its general knowledge.</p>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section>
+    <span class="eyebrow">The problem</span>
+    <h2>An LLM on its own doesn't know Nimbus's policies</h2>
+    <p class="lede">Ask a general-purpose model "can I password-protect a Nimbus share link?" and it has to guess, because Nimbus isn't a real product it was trained on. Guessing about refund windows, storage limits, or security steps is exactly how support bots give wrong answers with total confidence.</p>
+    <div class="callout">
+      <span>→</span>
+      <p><b>RAG fixes this by looking before answering.</b> Instead of relying on what the model memorized during training, the system first searches Nimbus's actual FAQ documents, then writes an answer using only what it found there.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">How it works</span>
+    <h2>Four steps, every time a question comes in</h2>
+    <p class="lede">The same pipeline runs for every question: split the knowledge base into passages once, then for each question, find the closest passages and hand them to the model as its only source material.</p>
+    <div class="pipeline">
+      <div class="step">
+        <span class="n">01</span>
+        <h3>Chunk</h3>
+        <p>The 5 FAQ docs are split into ~30 short passages of 500 characters, with overlap so no answer gets cut in half.</p>
+      </div>
+      <div class="step">
+        <span class="n">02</span>
+        <h3>Embed</h3>
+        <p>Each passage becomes a 384-number vector (sentence-transformers, running locally — no API call).</p>
+      </div>
+      <div class="step">
+        <span class="n">03</span>
+        <h3>Retrieve</h3>
+        <p>The question is embedded the same way; the 3 passages with the closest cosine similarity are pulled.</p>
+      </div>
+      <div class="step">
+        <span class="n">04</span>
+        <h3>Generate</h3>
+        <p>Gemini receives only those 3 passages as context and is told to answer from them, or say it doesn't know.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">See it answer</span>
+    <h2>Two real runs against the Nimbus FAQ</h2>
+    <p class="lede">Output below is copied from actual terminal runs of <span class="inline-code">rag.py</span> — the similarity bars show how confidently each passage matched the question.</p>
+
+    <div class="terminal">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="body">
+        <div><span class="prompt">$</span> <span class="cmd">python rag.py "Can I password protect a shared link, and which plans support it?"</span></div>
+        <span class="label">retrieved chunks</span>
+        <div class="hit"><span class="src">file_sharing_and_storage.txt</span><span class="bar-track"><span class="bar-fill" style="width:62%"></span></span><span class="sim">0.618</span></div>
+        <div class="hit"><span class="src">file_sharing_and_storage.txt</span><span class="bar-track"><span class="bar-fill" style="width:49%"></span></span><span class="sim">0.485</span></div>
+        <div class="hit"><span class="src">account_and_security.txt</span><span class="bar-track"><span class="bar-fill" style="width:29%"></span></span><span class="sim">0.295</span></div>
+        <div class="answer">
+          <span class="tag">Gemini's answer</span>
+          Yes, you can password-protect a shared link. This feature is supported on Pro and Team plans.
+        </div>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="body">
+        <div><span class="prompt">$</span> <span class="cmd">python rag.py "I think someone else logged into my account, what should I do?"</span></div>
+        <span class="label">retrieved chunks</span>
+        <div class="hit"><span class="src">account_and_security.txt</span><span class="bar-track"><span class="bar-fill" style="width:56%"></span></span><span class="sim">0.559</span></div>
+        <div class="hit"><span class="src">account_and_security.txt</span><span class="bar-track"><span class="bar-fill" style="width:32%"></span></span><span class="sim">0.315</span></div>
+        <div class="hit"><span class="src">account_and_security.txt</span><span class="bar-track"><span class="bar-fill" style="width:31%"></span></span><span class="sim">0.310</span></div>
+        <div class="answer">
+          <span class="tag">Gemini's answer</span>
+          Immediately change your password and revoke active sessions under Settings &gt; Security &gt; Active Sessions. Then enable 2FA if you haven't already, and contact support@nimbus-demo.example — we can audit the account's recent activity log with you.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Under the hood</span>
+    <h2>What's actually running</h2>
+    <div class="notes">
+      <div class="note-row"><div class="k">Knowledge base</div><div class="v">5 FAQ docs, ~30 chunks — billing, account &amp; security, file sharing, troubleshooting, integrations</div></div>
+      <div class="note-row"><div class="k">Embeddings</div><div class="v"><code>all-MiniLM-L6-v2</code>, local, via sentence-transformers — no API call for this step</div></div>
+      <div class="note-row"><div class="k">Vector store</div><div class="v">A small numpy cosine-similarity index, not a full engine like Chroma — this machine's security policy blocked Chroma's gRPC dependency</div></div>
+      <div class="note-row"><div class="k">Generation</div><div class="v"><code>gemini-3.1-flash-lite</code></div></div>
+      <div class="note-row"><div class="k">Known limit</div><div class="v">The embedding model is English-only; a question asked in another language retrieves weak matches</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>Nimbus is a fictional product invented for this demo — the plans, prices, policies, and support email above don't belong to a real company. Built as the Day 8 Retrieval-Augmented Generation practical project.</p>
+</footer>
+
+</body>
+</html>
